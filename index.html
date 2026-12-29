@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KASIM AI ANIMATION STUDIO OFFLINE</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME SYSTEM (DARK / LIGHT MODE, NO CDN)
+       ===================================================================== */
+    :root {
+      --bg-app: #070913;
+      --bg-panel: #0e1326;
+      --bg-card: #141b34;
+      --bg-elevated: #1c2547;
+      --bg-input: #0a0e1d;
+      --text-main: #f4f6ff;
+      --text-muted: #9aa5c8;
+      --border: rgba(139, 156, 255, 0.18);
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --sidebar-w: 264px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f3f5fc;
+      --bg-panel: #ffffff;
+      --bg-card: #f8faff;
+      --bg-elevated: #eef2ff;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(59, 130, 246, 0.18);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: var(--bg-app); color: var(--text-main); overflow: hidden; }
+
+    /* Layout Shell */
+    .app-shell { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent-grad);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 16px;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; line-height: 1.2; }
+    .brand-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+    .nav-group-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.9px; color: var(--text-muted);
+      padding: 12px 10px 6px;
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      border: none; background: transparent; color: var(--text-main);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      text-align: left; transition: all 0.16s ease; margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: var(--bg-elevated); }
+    .nav-btn.active {
+      background: var(--accent-grad); color: #fff; font-weight: 600;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
+    }
+    .nav-ico { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
+
+    /* Main Content */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .topbar {
+      height: 60px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; gap: 12px; flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none; width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      font-size: 18px; cursor: pointer;
+    }
+    .page-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-offline {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 600; white-space: nowrap;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+    .content-area { flex: 1; overflow-y: auto; padding: 18px; }
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards, Grids, Controls */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .studio-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+
+    .stat-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px; position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content: ""; position: absolute; right: -18px; top: -18px; width: 72px; height: 72px;
+      border-radius: 50%; background: var(--accent-grad); opacity: 0.14;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    input[type="text"], input[type="number"], input[type="color"], input[type="range"], select, textarea {
+      width: 100%; background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
+    }
+    input[type="color"] { height: 36px; padding: 2px; cursor: pointer; }
+    input[type="range"] { padding: 4px 0; cursor: pointer; }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-blue); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text-main); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary { background: var(--accent-grad); border: none; color: #fff; }
+    .btn-success { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #f87171; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Stage & Canvas */
+    .stage-wrap {
+      background: #05070f; border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .stage-frame {
+      width: 100%; max-width: 720px; aspect-ratio: 16 / 9;
+      background: #000; border-radius: var(--radius-sm); overflow: hidden;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    }
+    canvas#studioCanvas { width: 100%; height: 100%; display: block; }
+
+    /* Timeline 8 Tracks */
+    .timeline-box {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px; overflow-x: auto;
+    }
+    .track-row {
+      display: grid; grid-template-columns: 165px 1fr; gap: 8px;
+      align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); min-width: 680px;
+    }
+    .track-row:last-child { border-bottom: none; }
+    .track-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .track-lane {
+      position: relative; height: 34px; background: var(--bg-input);
+      border-radius: 6px; border: 1px solid var(--border); overflow: hidden;
+      display: flex; align-items: center; padding: 2px; gap: 4px;
+    }
+    .clip-chip {
+      height: 100%; min-width: 84px; padding: 0 8px; border-radius: 5px;
+      background: var(--accent-grad); color: #fff; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap;
+    }
+    .clip-chip.alt1 { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .clip-chip.alt2 { background: linear-gradient(135deg, #10b981, #059669); }
+    .clip-chip.alt3 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .clip-chip.selected { outline: 2px solid #fff; }
+
+    /* Lists & Chips */
+    .list-item {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .list-item.active { border-color: var(--accent-blue); background: var(--bg-elevated); }
+    .tag { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Toast & Modal */
+    .toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 999; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    .toast {
+      background: var(--bg-panel); border: 1px solid var(--border); border-left: 4px solid var(--accent-blue);
+      color: var(--text-main); padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 12.5px; box-shadow: var(--shadow); animation: fadeIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 900;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      max-width: 520px; width: 100%; padding: 20px; box-shadow: var(--shadow);
+    }
+
+    /* Progress */
+    .progress-wrap { width: 100%; height: 10px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent-grad); transition: width 0.2s ease; }
+
+    /* Responsive */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 35; }
+    @media (max-width: 1024px) {
+      .studio-split { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .mobile-menu-btn { display: inline-grid; place-items: center; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .badge-offline { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">KA</div>
+        <div>
+          <div class="brand-title">KASIM AI ANIMATION</div>
+          <div class="brand-sub">STUDIO OFFLINE v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-scroll" id="navMenu">
+        <div class="nav-group-label">Utama</div>
+        <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')"><span class="nav-ico">🏠</span>Beranda / Dashboard</button>
+        <button class="nav-btn" data-view="projects" onclick="switchView('projects')"><span class="nav-ico">📁</span>Manajemen Proyek</button>
+        <button class="nav-btn" data-view="templates" onclick="switchView('templates')"><span class="nav-ico">🎬</span>Template Siap Pakai</button>
+
+        <div class="nav-group-label">Karakter & Latar</div>
+        <button class="nav-btn" data-view="characters" onclick="switchView('characters')"><span class="nav-ico">🧑‍🎨</span>Generator Karakter</button>
+        <button class="nav-btn" data-view="backgrounds" onclick="switchView('backgrounds')"><span class="nav-ico">🌄</span>Perpustakaan Latar</button>
+
+        <div class="nav-group-label">Produksi Video</div>
+        <button class="nav-btn" data-view="script" onclick="switchView('script')"><span class="nav-ico">📜</span>Generator Naskah</button>
+        <button class="nav-btn" data-view="scenes" onclick="switchView('scenes')"><span class="nav-ico">🎞️</span>Studio Adegan & Timeline</button>
+        <button class="nav-btn" data-view="audio" onclick="switchView('audio')"><span class="nav-ico">🎙️</span>Dialog, Narasi & Musik</button>
+        <button class="nav-btn" data-view="textfx" onclick="switchView('textfx')"><span class="nav-ico">✨</span>Teks, Transisi & Kamera</button>
+        <button class="nav-btn" data-view="settings" onclick="switchView('settings')"><span class="nav-ico">⚙️</span>Video, Watermark & Setelan</button>
+        <button class="nav-btn" data-view="export" onclick="switchView('export')"><span class="nav-ico">📤</span>Ekspor & Panduan</button>
+      </nav>
+    </aside>
+
+    <!-- MAIN WRAP -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Buka Menu">☰</button>
+          <div class="page-title" id="pageTitle">Beranda / Dashboard</div>
+          <span class="badge-offline">● OFFLINE READY</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" id="topPlayBtn" onclick="togglePlayback()">▶ Play</button>
+          <button class="btn btn-sm" onclick="saveCurrentProject(true)">💾 Simpan</button>
+          <button class="btn btn-sm" onclick="toggleTheme()" title="Ganti Tema">🌓</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. BERANDA / DASHBOARD -->
+        <section class="view-section active" id="view-dashboard">
+          <div class="card" style="background: linear-gradient(135deg, rgba(37,99,235,0.22), rgba(124,58,237,0.22));">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;">
+              <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#93c5fd;">KASIM AI ANIMATION STUDIO</div>
+                <h1 style="font-size:22px;margin-top:4px;">Selamat Datang di Studio Animasi Offline</h1>
+                <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">
+                  Kreator: <strong>MUH. KASIM WATTIMENA</strong> • 100% lokal tanpa internet, tanpa CDN, tanpa API key.
+                </p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="createNewProjectModal()">+ Buat Proyek Baru</button>
+                <button class="btn" onclick="switchView('projects')">📂 Buka Proyek</button>
+                <button class="btn" onclick="switchView('export')">📖 Tutorial</button>
+                <button class="btn btn-success" onclick="switchView('scenes')">🎬 Mulai Membuat Animasi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat-card"><div class="stat-label">Jumlah Proyek</div><div class="stat-val" id="statProjects">0</div></div>
+            <div class="stat-card"><div class="stat-label">Jumlah Karakter</div><div class="stat-val" id="statCharacters">0</div></div>
+            <div class="stat-card"><div class="stat-label">Jumlah Adegan</div><div class="stat-val" id="statScenes">0</div></div>
+            <div class="stat-card"><div class="stat-label">Total Durasi Video</div><div class="stat-val" id="statDuration">0d</div></div>
+          </div>
+
+          <div class="studio-split" style="margin-top:14px;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">⚡ Preview Proyek Aktif</div><span class="tag" id="dashActiveProjectName">-</span></div>
+              <div class="stage-wrap">
+                <div class="stage-frame" id="dashStageSlot"></div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="togglePlayback()">▶ / ⏸ Putar</button>
+                  <button class="btn btn-sm" onclick="stopPlayback()">⏹ Stop</button>
+                  <button class="btn btn-sm" onclick="switchView('scenes')">Buka Editor Adegan</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🚀 Akses Cepat Template</div></div>
+              <div id="dashTemplateQuick"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MANAJEMEN PROYEK -->
+        <section class="view-section" id="view-projects">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📁 Manajemen Proyek</div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="createNewProjectModal()">+ Proyek Baru</button>
+                <label class="btn">📥 Impor JSON <input type="file" accept=".json,application/json" style="display:none" onchange="importProjectJSON(event)" /></label>
+                <button class="btn" onclick="exportProjectJSON()">📤 Ekspor JSON</button>
+              </div>
+            </div>
+            <div id="projectListContainer"></div>
+          </div>
+        </section>
+
+        <!-- 3. TEMPLATE SIAP PAKAI -->
+        <section class="view-section" id="view-templates">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🎬 Template Video Siap Pakai (16 Template)</div>
+              <span class="tag">Klik "Gunakan Template" untuk memuat ke proyek aktif</span>
+            </div>
+            <div class="grid-3" id="templateGrid"></div>
+          </div>
+        </section>
+
+        <!-- 4. GENERATOR KARAKTER, EKSPRESI & GERAKAN -->
+        <section class="view-section" id="view-characters">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">🧑‍🎨 Generator Karakter, Ekspresi & Gerakan</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Nama Karakter</label><input type="text" id="charName" value="Pak Kasim" /></div>
+                <div class="field">
+                  <label>Jenis Karakter</label>
+                  <select id="charRole">
+                    <option>Guru laki-laki</option><option>Guru perempuan</option><option>Siswa laki-laki</option>
+                    <option>Siswa perempuan</option><option>Anak-anak</option><option>Remaja</option>
+                    <option>Orang dewasa</option><option>Orang tua</option><option>Dokter</option>
+                    <option>Petani</option><option>Nelayan</option><option>Polisi</option>
+                    <option>Pengusaha</option><option>Karakter masyarakat desa</option><option>Karakter kartun umum</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Gaya Karakter</label>
+                  <select id="charStyle">
+                    <option>Kartun 2D</option><option>Cartoon modern</option><option>Chibi</option>
+                    <option>Flat design</option><option>Komik</option><option>Karakter edukasi</option>
+                    <option>Karakter bergaya 3D sederhana dengan efek visual 2.5D</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Ekspresi</label>
+                  <select id="charExpr" onchange="renderCharPreview()">
+                    <option>Senang</option><option>Sedih</option><option>Marah</option><option>Terkejut</option>
+                    <option>Bingung</option><option>Takut</option><option>Kecewa</option><option>Tersenyum</option>
+                    <option>Tertawa</option><option>Menangis</option><option>Serius</option><option>Bersemangat</option><option>Netral</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Gerakan / Animasi</label>
+                  <select id="charAction">
+                    <option>Berdiri</option><option>Duduk</option><option>Berjalan</option><option>Berlari</option>
+                    <option>Melompat</option><option>Melambaikan tangan</option><option>Menunjuk</option><option>Berbicara</option>
+                    <option>Menganggukkan kepala</option><option>Menggelengkan kepala</option><option>Berpikir</option>
+                    <option>Membaca buku</option><option>Menulis</option><option>Bertepuk tangan</option>
+                    <option>Mengangkat tangan</option><option>Membuka tangan</option><option>Menoleh ke kanan</option><option>Menoleh ke kiri</option>
+                  </select>
+                </div>
+                <div class="field"><label>Warna Kulit</label><input type="color" id="charSkin" value="#e0ac69" onchange="renderCharPreview()" /></div>
+                <div class="field">
+                  <label>Bentuk Wajah</label>
+                  <select id="charFace" onchange="renderCharPreview()"><option>Oval</option><option>Bulat</option><option>Kotak</option></select>
+                </div>
+                <div class="field">
+                  <label>Gaya Rambut</label>
+                  <select id="charHairStyle" onchange="renderCharPreview()"><option>Pendek Rapi</option><option>Panjang</option><option>Kuncir</option><option>Cepak</option><option>Keriting</option></select>
+                </div>
+                <div class="field"><label>Warna Rambut</label><input type="color" id="charHairColor" value="#1e293b" onchange="renderCharPreview()" /></div>
+                <div class="field">
+                  <label>Bentuk Mata</label>
+                  <select id="charEyeShape" onchange="renderCharPreview()"><option>Normal</option><option>Besar</option><option>Sipit</option></select>
+                </div>
+                <div class="field">
+                  <label>Jenis Pakaian</label>
+                  <select id="charOutfitType" onchange="renderCharPreview()"><option>Kemeja</option><option>Kaos</option><option>Jas Guru</option><option>Seragam</option></select>
+                </div>
+                <div class="field"><label>Warna Pakaian</label><input type="color" id="charOutfitColor" value="#2563eb" onchange="renderCharPreview()" /></div>
+                <div class="field">
+                  <label>Celana / Rok</label>
+                  <select id="charBottomType" onchange="renderCharPreview()"><option>Celana Panjang</option><option>Rok</option><option>Celana Pendek</option></select>
+                </div>
+                <div class="field"><label>Warna Celana/Rok</label><input type="color" id="charBottomColor" value="#1e293b" onchange="renderCharPreview()" /></div>
+                <div class="field"><label>Warna Sepatu</label><input type="color" id="charShoeColor" value="#0f172a" onchange="renderCharPreview()" /></div>
+                <div class="field">
+                  <label>Topi</label>
+                  <select id="charHat" onchange="renderCharPreview()"><option value="none">Tidak Ada</option><option value="cap">Topi</option><option value="mortarboard">Toga/Guru</option><option value="sun">Topi Nelayan/Petani</option></select>
+                </div>
+                <div class="field">
+                  <label>Kacamata</label>
+                  <select id="charGlasses" onchange="renderCharPreview()"><option value="none">Tidak Ada</option><option value="round">Bulat</option><option value="square">Kotak</option></select>
+                </div>
+                <div class="field">
+                  <label>Aksesori</label>
+                  <select id="charAccessory" onchange="renderCharPreview()"><option value="none">Tidak Ada</option><option value="book">Buku</option><option value="mic">Mikrofon</option><option value="bag">Tas</option></select>
+                </div>
+                <div class="field">
+                  <label>Arah Pandangan</label>
+                  <select id="charFacing" onchange="renderCharPreview()"><option value="right">Kanan</option><option value="left">Kiri</option></select>
+                </div>
+                <div class="field"><label>Ukuran (%)</label><input type="range" id="charScale" min="60" max="150" value="100" oninput="renderCharPreview()" /></div>
+                <div class="field"><label>Kecepatan Gerak</label><input type="range" id="charSpeed" min="0.4" max="2.5" step="0.1" value="1.0" /></div>
+                <div class="field"><label>Durasi Gerak (dtk)</label><input type="number" id="charDuration" min="1" max="30" value="4" /></div>
+                <div class="field"><label>Ulangi Gerakan</label><select id="charLoop"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+                <div class="field"><label>Upload Gambar (PNG/JPG/WEBP)</label><input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadCharImage(event)" /></div>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button class="btn btn-primary" onclick="saveCharacterToLibrary()">💾 Simpan ke Perpustakaan Karakter</button>
+                <button class="btn btn-success" onclick="addCurrentCharToActiveScene()">➕ Masukkan ke Adegan Aktif</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">👁️ Pratinjau Karakter SVG</div></div>
+                <div id="charSvgPreview" style="background:var(--bg-input);border:1px solid var(--border);border-radius:12px;height:280px;display:flex;align-items:center;justify-content:center;"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">📚 Perpustakaan Karakter</div></div>
+                <div id="characterLibraryList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PERPUSTAKAAN LATAR BELAKANG -->
+        <section class="view-section" id="view-backgrounds">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">🌄 Perpustakaan Latar Belakang</div></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Pilih Latar Bawaan</label>
+                  <select id="bgPresetSelect" onchange="applyBgPreset()">
+                    <optgroup label="Pendidikan">
+                      <option>Ruang kelas</option><option>Laboratorium</option><option>Perpustakaan</option>
+                      <option>Ruang guru</option><option>Halaman sekolah</option><option>Ruang kepala sekolah</option><option>Kampus</option>
+                    </optgroup>
+                    <optgroup label="Kehidupan Sehari-hari">
+                      <option>Rumah</option><option>Ruang tamu</option><option>Kamar tidur</option><option>Dapur</option>
+                      <option>Pasar</option><option>Jalan raya</option><option>Pertokoan</option><option>Perkantoran</option>
+                    </optgroup>
+                    <optgroup label="Alam & Pedesaan">
+                      <option>Pantai</option><option>Laut</option><option>Pegunungan</option><option>Hutan</option>
+                      <option>Sungai</option><option>Perkampungan</option><option>Pelabuhan</option><option>Perkebunan</option><option>Perahu nelayan</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Suasana Waktu</label>
+                  <select id="bgTimeOfDay" onchange="syncSceneBgSettings()">
+                    <option value="pagi">Pagi</option><option value="siang">Siang</option>
+                    <option value="sore">Sore</option><option value="malam">Malam</option>
+                  </select>
+                </div>
+                <div class="field"><label>Pencahayaan (%)</label><input type="range" id="bgBrightness" min="30" max="140" value="100" oninput="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Ukuran Latar (%)</label><input type="range" id="bgScale" min="80" max="150" value="100" oninput="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Efek Hujan</label><input type="checkbox" id="bgRain" onchange="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Awan Bergerak</label><input type="checkbox" id="bgClouds" checked onchange="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Efek Matahari</label><input type="checkbox" id="bgSun" checked onchange="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Efek Angin</label><input type="checkbox" id="bgWind" onchange="syncSceneBgSettings()" /></div>
+                <div class="field"><label>Upload Latar Sendiri</label><input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadBgImage(event)" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="syncSceneBgSettings()">✔ Terapkan ke Adegan Aktif</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🖼️ Daftar Latar Cepat</div></div>
+              <div id="bgQuickChips" class="btn-row"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. GENERATOR NASKAH CERITA -->
+        <section class="view-section" id="view-script">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📜 Generator Naskah Cerita (Template Lokal)</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Judul Video</label><input type="text" id="scrTitle" value="Belajar Energi Terbarukan" /></div>
+                <div class="field"><label>Tema Video</label><input type="text" id="scrTheme" value="Sains & Masa Depan" /></div>
+                <div class="field">
+                  <label>Jenis Video</label>
+                  <select id="scrType">
+                    <option>Pembelajaran</option><option>Cerita anak</option><option>Cerita kehidupan</option>
+                    <option>Motivasi</option><option>Inspirasi</option><option>Komedi</option><option>Edukasi</option>
+                    <option>Iklan produk</option><option>Promosi usaha</option><option>Tutorial</option>
+                    <option>Cerita persahabatan</option><option>Cerita persaudaraan</option><option>Cerita budaya lokal</option><option>Renungan kehidupan</option>
+                  </select>
+                </div>
+                <div class="field"><label>Target Penonton</label><input type="text" id="scrAudience" value="Siswa SMP & Masyarakat Umum" /></div>
+                <div class="field"><label>Jumlah Karakter</label><input type="number" id="scrCharCount" min="1" max="5" value="2" /></div>
+                <div class="field"><label>Nama Karakter</label><input type="text" id="scrCharNames" value="Pak Kasim, Rina" /></div>
+                <div class="field"><label>Jumlah Adegan</label><input type="number" id="scrSceneCount" min="2" max="10" value="4" /></div>
+                <div class="field"><label>Durasi Total (detik)</label><input type="number" id="scrDuration" min="15" max="600" value="32" /></div>
+                <div class="field"><label>Gaya Bahasa</label><input type="text" id="scrStyle" value="Ramah, komunikatif, inspiratif" /></div>
+                <div class="field"><label>Pesan Moral</label><input type="text" id="scrMoral" value="Ilmu dan kepedulian membawa perubahan nyata" /></div>
+                <div class="field"><label>Lokasi Cerita</label><input type="text" id="scrLocation" value="Ruang kelas" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="generateScript()">⚡ Generate Naskah</button>
+                <button class="btn" onclick="copyScript()">📋 Salin Naskah</button>
+                <button class="btn btn-success" onclick="applyScriptToScenes()">🎬 Masukkan ke Adegan</button>
+                <button class="btn" onclick="saveScriptNote()">💾 Simpan Naskah</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">✍️ Editor Hasil Naskah</div></div>
+              <textarea id="scriptOutput" style="min-height:360px;font-family:var(--font-mono);font-size:12px;"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. STUDIO PEMBUATAN ADEGAN & TIMELINE 8 TRACK -->
+        <section class="view-section" id="view-scenes">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎞️ Preview Video Animasi</div>
+                <span class="tag" id="timeIndicator">00:00 / 00:00</span>
+              </div>
+              <div class="stage-wrap">
+                <div class="stage-frame" id="mainStageSlot">
+                  <canvas id="studioCanvas" width="1280" height="720"></canvas>
+                </div>
+                <input type="range" id="scrubberBar" min="0" max="100" step="0.1" value="0" oninput="scrubToPercent(this.value)" />
+                <div class="btn-row" style="width:100%;justify-content:space-between;">
+                  <div class="btn-row">
+                    <button class="btn btn-primary btn-sm" onclick="togglePlayback()">▶ / ⏸</button>
+                    <button class="btn btn-sm" onclick="stopPlayback()">⏹</button>
+                    <button class="btn btn-sm" onclick="replayPlayback()">↺ Replay</button>
+                    <button class="btn btn-sm" onclick="toggleFullscreenStage()">⛶ Fullscreen</button>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm" onclick="undoProject()">↶ Undo</button>
+                    <button class="btn btn-sm" onclick="redoProject()">↷ Redo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📝 Editor Adegan Aktif</div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="addScene()">+ Adegan</button>
+                  <button class="btn btn-sm" onclick="duplicateScene()">⧉ Ganda</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteActiveScene()">🗑 Hapus</button>
+                </div>
+              </div>
+              <div id="sceneSelectorList" style="max-height:130px;overflow-y:auto;margin-bottom:10px;"></div>
+              <div class="form-grid">
+                <div class="field"><label>Judul Adegan</label><input type="text" id="scTitle" oninput="updateActiveSceneField('title', this.value)" /></div>
+                <div class="field"><label>Durasi (detik)</label><input type="number" id="scDuration" min="2" max="120" oninput="updateActiveSceneField('duration', Number(this.value)||5)" /></div>
+                <div class="field"><label>Latar Belakang</label><input type="text" id="scBg" oninput="updateActiveSceneField('bgPreset', this.value)" /></div>
+                <div class="field">
+                  <label>Transisi Masuk</label>
+                  <select id="scTransition" onchange="updateActiveSceneField('transition', this.value)">
+                    <option>Cut</option><option>Fade</option><option>Dissolve</option><option>Slide left</option>
+                    <option>Slide right</option><option>Zoom in</option><option>Zoom out</option><option>Blur</option><option>Wipe</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Efek Kamera</label>
+                  <select id="scCamera" onchange="updateActiveSceneField('camera', this.value)">
+                    <option>Kamera statis</option><option>Zoom masuk</option><option>Zoom keluar</option>
+                    <option>Pan kiri</option><option>Pan kanan</option><option>Fokus karakter</option>
+                    <option>Wide shot</option><option>Close up</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Efek Suara Adegan</label>
+                  <select id="scSfx" onchange="updateActiveSceneField('sfx', this.value)">
+                    <option value="none">Tidak ada</option><option value="chime">Chime Edukasi</option>
+                    <option value="pop">Pop Transisi</option><option value="applause">Tepuk Tangan Sintetis</option>
+                    <option value="whoosh">Whoosh</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Deskripsi Adegan</label><input type="text" id="scDesc" oninput="updateActiveSceneField('desc', this.value)" /></div>
+              <div class="field"><label>Dialog Karakter</label><textarea id="scDialog" oninput="updateActiveSceneField('dialog', this.value)"></textarea></div>
+              <div class="field"><label>Narasi</label><textarea id="scNarration" oninput="updateActiveSceneField('narration', this.value)"></textarea></div>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="moveScene(-1)">▲ Naikkan</button>
+                <button class="btn btn-sm" onclick="moveScene(1)">▼ Turunkan</button>
+                <button class="btn btn-success btn-sm" onclick="addCurrentCharToActiveScene()">+ Tambah Karakter</button>
+              </div>
+              <div id="sceneActorsList" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <!-- TIMELINE 8 TRACK -->
+          <div class="timeline-box" style="margin-top:14px;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title">🎚️ Timeline Video Profesional (8 Track)</div>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="trimActiveScene(-1)">✂ Potong -1d</button>
+                <button class="btn btn-sm" onclick="trimActiveScene(1)">+1d Durasi</button>
+                <button class="btn btn-sm" onclick="duplicateScene()">⧉ Ganda Klip</button>
+              </div>
+            </div>
+            <div id="timelineTracks"></div>
+          </div>
+        </section>
+
+        <!-- 8. STUDIO DIALOG, NARASI & MUSIK -->
+        <section class="view-section" id="view-audio">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">🎙️ Dialog & Narasi (Web Speech API Lokal)</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Nama Pembicara</label><input type="text" id="ttsSpeaker" value="Pak Kasim" /></div>
+                <div class="field"><label>Suara Perangkat</label><select id="ttsVoiceSelect"></select></div>
+                <div class="field"><label>Kecepatan (Rate)</label><input type="range" id="ttsRate" min="0.6" max="1.6" step="0.1" value="1" /></div>
+                <div class="field"><label>Tinggi Suara (Pitch)</label><input type="range" id="ttsPitch" min="0.6" max="1.6" step="0.1" value="1" /></div>
+                <div class="field"><label>Volume TTS</label><input type="range" id="ttsVolume" min="0" max="1" step="0.05" value="0.9" /></div>
+                <div class="field"><label>Upload Rekaman (MP3/WAV)</label><input type="file" accept="audio/mp3,audio/wav,audio/mpeg" onchange="uploadVoiceRecording(event)" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="playTTSPreview()">🔊 Putar Suara</button>
+                <button class="btn btn-danger" onclick="stopTTSPreview()">⏹ Hentikan</button>
+              </div>
+              <p style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">
+                Catatan Offline: Jika suara bahasa Indonesia tidak tersedia di OS, gunakan rekaman MP3/WAV lokal sebagai alternatif.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">🎵 Musik Latar & Efek Suara Lokal</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Upload Musik (MP3/WAV)</label><input type="file" accept="audio/mp3,audio/wav,audio/mpeg" onchange="uploadMusicFile(event)" /></div>
+                <div class="field"><label>Volume Musik</label><input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.35" oninput="applyBgmSettings()" /></div>
+                <div class="field"><label>Fade In (dtk)</label><input type="number" id="bgmFadeIn" min="0" max="10" value="1" /></div>
+                <div class="field"><label>Fade Out (dtk)</label><input type="number" id="bgmFadeOut" min="0" max="10" value="1" /></div>
+                <div class="field"><label>Loop Musik</label><input type="checkbox" id="bgmLoop" checked /></div>
+                <div class="field"><label>Mute Audio</label><input type="checkbox" id="audioMute" onchange="applyBgmSettings()" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="playSynthSfx('chime')">🔔 Uji Chime</button>
+                <button class="btn btn-sm" onclick="playSynthSfx('pop')">🫧 Uji Pop</button>
+                <button class="btn btn-sm" onclick="playSynthSfx('applause')">👏 Uji Tepuk</button>
+                <button class="btn btn-sm" onclick="playSynthSfx('whoosh')">💨 Uji Whoosh</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. TEKS, SUBTITLE, TRANSISI & KAMERA -->
+        <section class="view-section" id="view-textfx">
+          <div class="card">
+            <div class="card-header"><div class="card-title">✨ Studio Teks, Subtitle & Animasi</div></div>
+            <div class="form-grid">
+              <div class="field"><label>Judul / Teks Overlay</label><input type="text" id="txtOverlay" oninput="updateProjectText('overlayText', this.value)" /></div>
+              <div class="field"><label>Nama Kreator</label><input type="text" id="txtCreator" oninput="updateProjectText('creatorName', this.value)" /></div>
+              <div class="field"><label>Jenis Font Lokal</label><select id="txtFont" onchange="updateProjectText('fontFamily', this.value)"><option value="sans-serif">Sans Serif</option><option value="serif">Serif</option><option value="monospace">Monospace</option></select></div>
+              <div class="field"><label>Ukuran Font</label><input type="number" id="txtSize" min="16" max="96" value="34" oninput="updateProjectText('fontSize', Number(this.value)||34)" /></div>
+              <div class="field"><label>Warna Font</label><input type="color" id="txtColor" value="#ffffff" oninput="updateProjectText('fontColor', this.value)" /></div>
+              <div class="field"><label>Warna Latar Teks</label><input type="color" id="txtBg" value="#0f172a" oninput="updateProjectText('bgColor', this.value)" /></div>
+              <div class="field"><label>Posisi Teks</label><select id="txtPos" onchange="updateProjectText('position', this.value)"><option value="bottom">Bawah (Subtitle)</option><option value="top">Atas</option><option value="center">Tengah</option></select></div>
+              <div class="field"><label>Animasi Teks</label><select id="txtAnim" onchange="updateProjectText('anim', this.value)"><option>Fade in</option><option>Fade out</option><option>Slide</option><option>Zoom</option><option>Typewriter</option><option>Bounce</option></select></div>
+              <div class="field"><label>Subtitle Otomatis</label><input type="checkbox" id="txtAutoSub" checked onchange="updateProjectText('autoSubtitle', this.checked)" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. PENGATURAN VIDEO, WATERMARK & SETELAN -->
+        <section class="view-section" id="view-settings">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📐 Pengaturan Video</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Rasio Video</label><select id="cfgRatio" onchange="applyVideoConfig()"><option value="16:9">16:9 (YouTube)</option><option value="9:16">9:16 (Reels/TikTok/Shorts)</option><option value="1:1">1:1 (Sosmed)</option><option value="4:5">4:5 (Feed)</option></select></div>
+                <div class="field"><label>Resolusi</label><select id="cfgRes" onchange="applyVideoConfig()"><option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option></select></div>
+                <div class="field"><label>Frame Rate</label><select id="cfgFps" onchange="applyVideoConfig()"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></div>
+                <div class="field"><label>Tema Aplikasi</label><select id="cfgTheme" onchange="setTheme(this.value)"><option value="dark">Mode Gelap</option><option value="light">Mode Terang</option></select></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">🛡️ Watermark & Identitas Kreator</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Nama Kreator</label><input type="text" id="wmCreator" value="MUH. KASIM WATTIMENA" oninput="applyWatermarkConfig()" /></div>
+                <div class="field"><label>Nama Studio</label><input type="text" id="wmStudio" value="KASIM AI ANIMATION STUDIO" oninput="applyWatermarkConfig()" /></div>
+                <div class="field"><label>Nama Channel</label><input type="text" id="wmChannel" value="Kasim Animation ID" oninput="applyWatermarkConfig()" /></div>
+                <div class="field"><label>Posisi Watermark</label><select id="wmPos" onchange="applyWatermarkConfig()"><option value="top-right">Kanan Atas</option><option value="top-left">Kiri Atas</option><option value="bottom-right">Kanan Bawah</option><option value="bottom-left">Kiri Bawah</option></select></div>
+                <div class="field"><label>Transparansi (%)</label><input type="range" id="wmAlpha" min="10" max="100" value="75" oninput="applyWatermarkConfig()" /></div>
+                <div class="field"><label>Upload Logo</label><input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadLogoImage(event)" /></div>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button class="btn btn-sm" onclick="resetSettings()">↺ Reset Pengaturan</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmWipeAllData()">🗑 Hapus Semua Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. EKSPOR & PANDUAN -->
+        <section class="view-section" id="view-export">
+          <div class="studio-split">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📤 Ekspor Video & Dokumen</div></div>
+              <div class="form-grid">
+                <div class="field"><label>Nama File</label><input type="text" id="expFilename" value="kasim_animasi" /></div>
+                <div class="field"><label>Kualitas Bitrate</label><select id="expQuality"><option value="2500000">Standar (2.5 Mbps)</option><option value="5000000" selected>Tinggi (5 Mbps)</option><option value="8000000">Ultra (8 Mbps)</option></select></div>
+                <div class="field"><label>Sertakan Subtitle</label><input type="checkbox" id="expSub" checked /></div>
+                <div class="field"><label>Sertakan Watermark</label><input type="checkbox" id="expWm" checked /></div>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;">
+                <button class="btn btn-primary" id="btnExportVideo" onclick="exportVideoRecording()">🎥 Ekspor Video (WEBM/MP4)</button>
+                <button class="btn" onclick="exportCurrentPng()">🖼️ Screenshot PNG</button>
+                <button class="btn" onclick="exportScriptTxt()">📄 Naskah TXT</button>
+                <button class="btn" onclick="exportSubtitleSrt()">💬 Subtitle SRT</button>
+                <button class="btn" onclick="exportProjectJSON()">📦 Proyek JSON</button>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" id="exportProgressBar"></div></div>
+              <div id="exportStatus" style="font-size:12px;color:var(--text-muted);margin-top:8px;">Siap mengekspor.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">📖 Panduan Penggunaan & Batasan Browser</div></div>
+              <ol style="padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--text-muted);">
+                <li>Buka file <code>KASIM_AI_ANIMATION_STUDIO.html</code> langsung di browser (Chrome/Edge/Firefox).</li>
+                <li>Pilih <strong>Template Siap Pakai</strong> atau buat proyek baru di <strong>Manajemen Proyek</strong>.</li>
+                <li>Kustomisasi karakter di <strong>Generator Karakter</strong> dan latar di <strong>Perpustakaan Latar</strong>.</li>
+                <li>Generate cerita di <strong>Generator Naskah</strong> lalu klik <em>Masukkan ke Adegan</em>.</li>
+                <li>Atur durasi, dialog, transisi, dan 8-track di <strong>Studio Adegan & Timeline</strong>.</li>
+                <li>Klik <strong>Ekspor Video</strong> untuk merekam Canvas menjadi WEBM (atau MP4 jika didukung browser).</li>
+              </ol>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+                <strong>Batasan Offline Browser:</strong> Enkode MP4 asli tanpa server tergantung dukungan codec browser (umumnya WEBM/VP9 lebih stabil). Suara TTS bahasa Indonesia bergantung pada paket suara OS lokal.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI / INPUT -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">Konfirmasi</div>
+      <div id="modalBody" style="margin:12px 0;font-size:13px;color:var(--text-muted);"></div>
+      <div class="btn-row" style="justify-content:flex-end;" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* =====================================================================
+       KASIM AI ANIMATION STUDIO OFFLINE - CORE ENGINE (SINGLE FILE)
+       ===================================================================== */
+    const STORAGE_KEY = "KASIM_AI_STUDIO_STATE_V1";
+
+    const TEMPLATES = [
+      { id: "t1", name: "Video pembelajaran sekolah", cat: "Edukasi", bg: "Ruang kelas", char: "Pak Kasim", role: "Guru laki-laki", dialog: "Selamat pagi anak-anak! Hari ini kita belajar pecahan dengan cara mudah." },
+      { id: "t2", name: "Cerita animasi anak", cat: "Anak", bg: "Halaman sekolah", char: "Budi", role: "Anak-anak", dialog: "Wah, lihat kupu-kupu itu! Mari kita jaga taman sekolah." },
+      { id: "t3", name: "Motivasi kehidupan", cat: "Motivasi", bg: "Pegunungan", char: "Kakak", role: "Orang dewasa", dialog: "Langkah kecil yang konsisten hari ini akan menjadi puncak esok hari." },
+      { id: "t4", name: "Renungan kehidupan", cat: "Renungan", bg: "Pantai", char: "Pak Tua", role: "Orang tua", dialog: "Seperti ombak yang datang dan pergi, setiap ujian ada hikmahnya." },
+      { id: "t5", name: "Cerita persaudaraan", cat: "Sosial", bg: "Ruang tamu", char: "Sari", role: "Remaja", dialog: "Saling membantu membuat beban terasa jauh lebih ringan." },
+      { id: "t6", name: "Kehidupan masyarakat desa", cat: "Desa", bg: "Perkampungan", char: "Pak Tani", role: "Petani", dialog: "Gotong royong panen raya selalu menyatukan warga desa." },
+      { id: "t7", name: "Kehidupan masyarakat pesisir", cat: "Pesisir", bg: "Perahu nelayan", char: "Bang Nelayan", role: "Nelayan", dialog: "Melaut sejak fajar, menjaga laut berarti menjaga masa depan." },
+      { id: "t8", name: "Cerita budaya Maluku", cat: "Budaya", bg: "Pelabuhan", char: "Ibu Maluku", role: "Guru perempuan", dialog: "Salam baku bae! Budaya Maluku kaya akan nilai persaudaraan." },
+      { id: "t9", name: "Tutorial penggunaan AI", cat: "Teknologi", bg: "Perkantoran", char: "Rina", role: "Pengusaha", dialog: "Gunakan alat bantu secara bijak untuk mempercepat kreativitas." },
+      { id: "t10", name: "Iklan produk", cat: "Bisnis", bg: "Pertokoan", char: "Sales", role: "Pengusaha", dialog: "Produk lokal berkualitas tinggi, harga bersahabat untuk keluarga." },
+      { id: "t11", name: "Promosi tiket kapal dan pesawat", cat: "Travel", bg: "Pelabuhan", char: "Agen", role: "Orang dewasa", dialog: "Pesan tiket kapal dan pesawat lebih awal, perjalanan aman & nyaman." },
+      { id: "t12", name: "Konten Facebook Reels", cat: "Sosmed", bg: "Jalan raya", char: "Kreator", role: "Remaja", dialog: "3 tips produktif dalam 30 detik yang wajib kamu coba!" },
+      { id: "t13", name: "Konten YouTube Shorts", cat: "Sosmed", bg: "Perpustakaan", char: "Siswa", role: "Siswa perempuan", dialog: "Fakta unik membaca 15 menit setiap hari sebelum tidur." },
+      { id: "t14", name: "Video pembelajaran IPA", cat: "IPA", bg: "Laboratorium", char: "Bu Guru IPA", role: "Guru perempuan", dialog: "Fotosintesis mengubah cahaya matahari menjadi energi tumbuhan." },
+      { id: "t15", name: "Video pembelajaran Kimia", cat: "Kimia", bg: "Laboratorium", char: "Dokter Kimia", role: "Dokter", dialog: "Perhatikan reaksi asam dan basa dengan standar keselamatan." },
+      { id: "t16", name: "Cerita persahabatan siswa", cat: "Persahabatan", bg: "Halaman sekolah", char: "Dina", role: "Siswa perempuan", dialog: "Sahabat sejati selalu ada saat suka maupun duka." }
+    ];
+
+    function makeDefaultCharacter(name = "Pak Kasim", role = "Guru laki-laki") {
+      return {
+        id: "c_" + Math.random().toString(36).slice(2, 8),
+        name, role,
+        style: "Kartun 2D",
+        expr: "Tersenyum",
+        action: "Berbicara",
+        skin: "#e0ac69",
+        face: "Oval",
+        hairStyle: "Pendek Rapi",
+        hairColor: "#1e293b",
+        eyeShape: "Normal",
+        outfitType: "Kemeja",
+        outfitColor: "#2563eb",
+        bottomType: "Celana Panjang",
+        bottomColor: "#1e293b",
+        shoeColor: "#0f172a",
+        hat: "none",
+        glasses: "square",
+        accessory: "book",
+        facing: "right",
+        scale: 100,
+        speed: 1.0,
+        duration: 4,
+        loop: true,
+        customImg: ""
+      };
+    }
+
+    function makeDefaultProject(name = "Proyek Animasi Edukasi", tpl = TEMPLATES[0]) {
+      const charId = "c_default";
+      return {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        updatedAt: new Date().toLocaleString("id-ID"),
+        characters: [
+          { ...makeDefaultCharacter(tpl.char, tpl.role), id: charId }
+        ],
+        scenes: [
+          {
+            id: "s1", title: "Pembukaan", desc: "Pengenalan topik utama", bgPreset: tpl.bg,
+            timeOfDay: "pagi", brightness: 100, bgScale: 100,
+            rain: false, clouds: true, sun: true, wind: false, customBg: "",
+            transition: "Fade", camera: "Kamera statis", sfx: "chime", duration: 6,
+            dialog: tpl.dialog, narration: "Selamat datang di " + name + ".",
+            actors: [{ charId, x: 0.5, y: 0.72, scale: 1.05, expr: "Tersenyum", action: "Berbicara" }]
+          },
+          {
+            id: "s2", title: "Penjelasan Inti", desc: "Pembahasan materi & contoh", bgPreset: tpl.bg,
+            timeOfDay: "siang", brightness: 105, bgScale: 100,
+            rain: false, clouds: true, sun: true, wind: true, customBg: "",
+            transition: "Slide left", camera: "Zoom masuk", sfx: "pop", duration: 6,
+            dialog: "Mari kita perhatikan langkah-langkahnya dengan saksama.", narration: "Penjelasan detail adegan kedua.",
+            actors: [{ charId, x: 0.45, y: 0.72, scale: 1.1, expr: "Bersemangat", action: "Menunjuk" }]
+          }
+        ],
+        textConfig: {
+          overlayText: name, creatorName: "MUH. KASIM WATTIMENA",
+          fontFamily: "sans-serif", fontSize: 34, fontColor: "#ffffff",
+          bgColor: "#0f172a", position: "bottom", anim: "Fade in", autoSubtitle: true
+        },
+        videoConfig: { ratio: "16:9", resolution: "720p", fps: 30 },
+        watermark: {
+          creator: "MUH. KASIM WATTIMENA", studio: "KASIM AI ANIMATION STUDIO",
+          channel: "Kasim Animation ID", pos: "top-right", alpha: 75, logoImg: ""
+        },
+        scriptText: ""
+      };
+    }
+
+    let appState = {
+      theme: "dark",
+      activeProjectId: "",
+      activeSceneIndex: 0,
+      projects: [],
+      undoStack: [],
+      redoStack: []
+    };
+
+    // Runtime playback & audio
+    let isPlaying = false;
+    let playheadSec = 0;
+    let lastFrameTs = 0;
+    let bgmAudio = null;
+    let voiceAudio = null;
+    let audioCtx = null;
+    let uploadedCharImgData = "";
+    let uploadedBgImgData = "";
+    let customBgMap = {};
+    let customCharImgMap = {};
+    let particles = [];
+
+    function initParticles() {
+      particles = Array.from({ length: 45 }, () => ({
+        x: Math.random(), y: Math.random(), speed: 0.15 + Math.random() * 0.35, len: 0.02 + Math.random() * 0.03
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+            appState = Object.assign(appState, parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal memuat state lokal:", e);
+      }
+      if (!appState.projects.length) {
+        const p1 = makeDefaultProject("Belajar Bersama Pak Kasim", TEMPLATES[0]);
+        const p2 = makeDefaultProject("Budaya Maluku Baku Bae", TEMPLATES[7]);
+        appState.projects = [p1, p2];
+        appState.activeProjectId = p1.id;
+      }
+      if (!appState.projects.some(p => p.id === appState.activeProjectId)) {
+        appState.activeProjectId = appState.projects[0].id;
+      }
+      setTheme(appState.theme || "dark", false);
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        toast("Penyimpanan lokal penuh / gagal menyimpan.", "error");
+      }
+    }
+
+    function pushUndoSnapshot() {
+      appState.undoStack.push(JSON.stringify(appState.projects));
+      if (appState.undoStack.length > 20) appState.undoStack.shift();
+      appState.redoStack = [];
+    }
+
+    function undoProject() {
+      if (!appState.undoStack.length) return toast("Tidak ada riwayat Undo.");
+      appState.redoStack.push(JSON.stringify(appState.projects));
+      appState.projects = JSON.parse(appState.undoStack.pop());
+      saveStateToStorage();
+      refreshAllUI();
+      toast("Undo berhasil.", "success");
+    }
+
+    function redoProject() {
+      if (!appState.redoStack.length) return toast("Tidak ada riwayat Redo.");
+      appState.undoStack.push(JSON.stringify(appState.projects));
+      appState.projects = JSON.parse(appState.redoStack.pop());
+      saveStateToStorage();
+      refreshAllUI();
+      toast("Redo berhasil.", "success");
+    }
+
+    function getActiveProject() {
+      return appState.projects.find(p => p.id === appState.activeProjectId) || appState.projects[0];
+    }
+
+    function getActiveScene() {
+      const p = getActiveProject();
+      if (!p.scenes.length) p.scenes.push({
+        id: "s_" + Date.now(), title: "Adegan 1", desc: "", bgPreset: "Ruang kelas",
+        timeOfDay: "siang", brightness: 100, bgScale: 100, rain: false, clouds: true, sun: true, wind: false,
+        transition: "Fade", camera: "Kamera statis", sfx: "none", duration: 5, dialog: "", narration: "", actors: []
+      });
+      if (appState.activeSceneIndex >= p.scenes.length) appState.activeSceneIndex = 0;
+      return p.scenes[appState.activeSceneIndex];
+    }
+
+    function saveCurrentProject(showToast = false) {
+      const p = getActiveProject();
+      p.updatedAt = new Date().toLocaleString("id-ID");
+      saveStateToStorage();
+      if (showToast) toast("Proyek '" + p.name + "' tersimpan otomatis.", "success");
+    }
+
+    /* Navigation & Theme */
+    const VIEW_TITLES = {
+      dashboard: "Beranda / Dashboard",
+      projects: "Manajemen Proyek",
+      templates: "Template Video Siap Pakai",
+      characters: "Generator Karakter, Ekspresi & Gerakan",
+      backgrounds: "Perpustakaan Latar Belakang",
+      script: "Generator Naskah Cerita",
+      scenes: "Studio Adegan & Timeline 8-Track",
+      audio: "Dialog, Narasi & Musik",
+      textfx: "Teks, Subtitle, Transisi & Kamera",
+      settings: "Video, Watermark & Setelan",
+      export: "Ekspor Video & Panduan"
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.toggle("active", el.dataset.view === viewId));
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.add("active");
+      document.getElementById("pageTitle").textContent = VIEW_TITLES[viewId] || "Studio";
+      moveCanvasToView(viewId);
+      toggleSidebar(false);
+    }
+
+    function moveCanvasToView(viewId) {
+      const canvas = document.getElementById("studioCanvas");
+      const dashSlot = document.getElementById("dashStageSlot");
+      const mainSlot = document.getElementById("mainStageSlot");
+      if (viewId === "dashboard" && dashSlot && !dashSlot.contains(canvas)) {
+        dashSlot.innerHTML = "";
+        dashSlot.appendChild(canvas);
+      } else if (viewId !== "dashboard" && mainSlot && !mainSlot.contains(canvas)) {
+        mainSlot.appendChild(canvas);
+      }
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar");
+      const ov = document.getElementById("sidebarOverlay");
+      const next = typeof force === "boolean" ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", next);
+      ov.classList.toggle("open", next);
+    }
+
+    function setTheme(theme, persist = true) {
+      document.documentElement.setAttribute("data-theme", theme);
+      appState.theme = theme;
+      const sel = document.getElementById("cfgTheme");
+      if (sel) sel.value = theme;
+      if (persist) saveStateToStorage();
+    }
+    function toggleTheme() { setTheme(appState.theme === "dark" ? "light" : "dark"); }
+
+    /* Toast & Modal */
+    function toast(msg, type = "info") {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openModal(title, bodyHtml, buttons) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      const act = document.getElementById("modalActions");
+      act.innerHTML = "";
+      buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "btn " + (b.cls || "");
+        btn.textContent = b.label;
+        btn.onclick = () => { closeModal(); if (b.onClick) b.onClick(); };
+        act.appendChild(btn);
+      });
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    /* Projects Management */
+    function createNewProjectModal() {
+      openModal(
+        "Buat Proyek Baru",
+        '<div class="field"><label>Nama Proyek</label><input type="text" id="newProjNameInput" value="Proyek Animasi Baru" /></div>',
+        [
+          { label: "Batal" },
+          {
+            label: "Buat", cls: "btn-primary",
+            onClick: () => {
+              const name = (document.getElementById("newProjNameInput").value || "").trim() || "Proyek Baru";
+              pushUndoSnapshot();
+              const proj = makeDefaultProject(name, TEMPLATES[0]);
+              appState.projects.unshift(proj);
+              appState.activeProjectId = proj.id;
+              appState.activeSceneIndex = 0;
+              saveStateToStorage();
+              refreshAllUI();
+              toast("Proyek '" + name + "' dibuat.", "success");
+            }
+          }
+        ]
+      );
+    }
+
+    function openProject(id) {
+      appState.activeProjectId = id;
+      appState.activeSceneIndex = 0;
+      playheadSec = 0;
+      saveStateToStorage();
+      refreshAllUI();
+      toast("Proyek dibuka.", "success");
+    }
+
+    function duplicateProject(id) {
+      const src = appState.projects.find(p => p.id === id);
+      if (!src) return;
+      pushUndoSnapshot();
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = "p_" + Date.now();
+      copy.name = src.name + " (Salinan)";
+      appState.projects.unshift(copy);
+      appState.activeProjectId = copy.id;
+      saveStateToStorage();
+      refreshAllUI();
+      toast("Proyek digandakan.", "success");
+    }
+
+    function renameProject(id) {
+      const src = appState.projects.find(p => p.id === id);
+      if (!src) return;
+      openModal(
+        "Edit Nama Proyek",
+        '<div class="field"><label>Nama Baru</label><input type="text" id="renProjInput" value="' + src.name.replace(/"/g, "&quot;") + '" /></div>',
+        [
+          { label: "Batal" },
+          {
+            label: "Simpan", cls: "btn-primary",
+            onClick: () => {
+              const v = (document.getElementById("renProjInput").value || "").trim();
+              if (!v) return toast("Nama tidak boleh kosong.", "error");
+              pushUndoSnapshot();
+              src.name = v;
+              saveStateToStorage();
+              refreshAllUI();
+              toast("Nama proyek diperbarui.", "success");
+            }
+          }
+        ]
+      );
+    }
+
+    function deleteProject(id) {
+      if (appState.projects.length <= 1) return toast("Minimal harus ada 1 proyek.", "error");
+      openModal("Hapus Proyek", "Apakah Anda yakin ingin menghapus proyek ini?", [
+        { label: "Batal" },
+        {
+          label: "Hapus", cls: "btn-danger",
+          onClick: () => {
+            pushUndoSnapshot();
+            appState.projects = appState.projects.filter(p => p.id !== id);
+            if (!appState.projects.some(p => p.id === appState.activeProjectId)) {
+              appState.activeProjectId = appState.projects[0].id;
+            }
+            saveStateToStorage();
+            refreshAllUI();
+            toast("Proyek dihapus.", "success");
+          }
+        }
+      ]);
+    }
+
+    function exportProjectJSON() {
+      const p = getActiveProject();
+      downloadBlob(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), (p.name || "proyek") + ".json");
+      toast("Proyek JSON diekspor.", "success");
+    }
+
+    function importProjectJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.scenes)) throw new Error("Format tidak valid");
+          pushUndoSnapshot();
+          data.id = "p_" + Date.now();
+          appState.projects.unshift(data);
+          appState.activeProjectId = data.id;
+          saveStateToStorage();
+          refreshAllUI();
+          toast("Proyek JSON berhasil diimpor.", "success");
+        } catch (err) {
+          toast("Gagal mengimpor JSON: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* Templates */
+    function useTemplate(tplId) {
+      const tpl = TEMPLATES.find(t => t.id === tplId);
+      if (!tpl) return;
+      pushUndoSnapshot();
+      const proj = makeDefaultProject(tpl.name, tpl);
+      appState.projects.unshift(proj);
+      appState.activeProjectId = proj.id;
+      appState.activeSceneIndex = 0;
+      saveStateToStorage();
+      refreshAllUI();
+      switchView("scenes");
+      toast("Template '" + tpl.name + "' dimuat.", "success");
+    }
+
+    /* Character SVG Generator */
+    function buildCharacterSVG(c, mouthOpen = 0) {
+      const flip = c.facing === "left" ? "transform='translate(200,0) scale(-1,1)'" : "";
+      const expr = c.expr || "Netral";
+      let mouth = "<path d='M84 96 Q100 104 116 96' stroke='#1e1b4b' stroke-width='3' fill='none' stroke-linecap='round'/>";
+      if (mouthOpen > 0.2 || expr === "Tertawa") mouth = "<ellipse cx='100' cy='98' rx='11' ry='9' fill='#7f1d1d' stroke='#1e1b4b' stroke-width='2.5'/>";
+      else if (expr === "Sedih" || expr === "Menangis" || expr === "Kecewa") mouth = "<path d='M85 104 Q100 92 115 104' stroke='#1e1b4b' stroke-width='3' fill='none' stroke-linecap='round'/>";
+      else if (expr === "Terkejut") mouth = "<circle cx='100' cy='99' r='6' fill='#7f1d1d' stroke='#1e1b4b' stroke-width='2.5'/>";
+      else if (expr === "Marah") mouth = "<line x1='88' y1='100' x2='112' y2='100' stroke='#1e1b4b' stroke-width='3' stroke-linecap='round'/>";
+
+      const eyeR = c.eyeShape === "Besar" ? 7.5 : c.eyeShape === "Sipit" ? 3.5 : 5.5;
+      const browTilt = expr === "Marah" ? 8 : expr === "Sedih" ? -6 : 0;
+
+      let hatSvg = "";
+      if (c.hat === "cap") hatSvg = `<path d='M64 56 Q100 24 136 56 L152 60 L64 60 Z' fill='#1d4ed8'/>`;
+      else if (c.hat === "mortarboard") hatSvg = `<polygon points='100,28 152,48 100,66 48,48' fill='#0f172a'/>`;
+      else if (c.hat === "sun") hatSvg = `<ellipse cx='100' cy='54' rx='56' ry='10' fill='#d97706'/><path d='M66 54 Q100 26 134 54 Z' fill='#f59e0b'/>`;
+
+      let glassesSvg = "";
+      if (c.glasses === "round") glassesSvg = `<circle cx='84' cy='76' r='12' fill='none' stroke='#0f172a' stroke-width='2.5'/><circle cx='116' cy='76' r='12' fill='none' stroke='#0f172a' stroke-width='2.5'/><line x1='96' y1='76' x2='104' y2='76' stroke='#0f172a' stroke-width='2.5'/>`;
+      else if (c.glasses === "square") glassesSvg = `<rect x='70' y='66' width='26' height='18' rx='3' fill='none' stroke='#0f172a' stroke-width='2.5'/><rect x='104' y='66' width='26' height='18' rx='3' fill='none' stroke='#0f172a' stroke-width='2.5'/><line x1='96' y1='75' x2='104' y2='75' stroke='#0f172a' stroke-width='2.5'/>`;
+
+      const bottomSvg = c.bottomType === "Rok"
+        ? `<polygon points='72,188 128,188 142,238 58,238' fill='${c.bottomColor || "#1e293b"}'/>`
+        : `<rect x='74' y='188' width='22' height='58' rx='5' fill='${c.bottomColor || "#1e293b"}'/><rect x='104' y='188' width='22' height='58' rx='5' fill='${c.bottomColor || "#1e293b"}'/>`;
+
+      return `<svg viewBox='0 0 200 270' width='100%' height='100%' xmlns='http://www.w3.org/2000/svg'>
+        <g ${flip}>
+          <ellipse cx='100' cy='254' rx='46' ry='7' fill='rgba(0,0,0,0.28)'/>
+          ${bottomSvg}
+          <rect x='70' y='240' width='28' height='12' rx='5' fill='${c.shoeColor || "#0f172a"}'/>
+          <rect x='102' y='240' width='28' height='12' rx='5' fill='${c.shoeColor || "#0f172a"}'/>
+          <rect x='66' y='124' width='68' height='70' rx='16' fill='${c.outfitColor || "#2563eb"}'/>
+          <rect x='46' y='132' width='20' height='52' rx='10' fill='${c.skin || "#e0ac69"}'/>
+          <rect x='134' y='132' width='20' height='52' rx='10' fill='${c.skin || "#e0ac69"}'/>
+          <ellipse cx='100' cy='78' rx='36' ry='42' fill='${c.skin || "#e0ac69"}'/>
+          <path d='M64 74 Q66 34 100 34 Q134 34 136 74 Q124 54 100 54 Q76 54 64 74 Z' fill='${c.hairColor || "#1e293b"}'/>
+          <line x1='74' y1='62' x2='94' y2='${62 + browTilt * 0.4}' stroke='#0f172a' stroke-width='3' stroke-linecap='round'/>
+          <line x1='106' y1='${62 + browTilt * 0.4}' x2='126' y2='62' stroke='#0f172a' stroke-width='3' stroke-linecap='round'/>
+          <circle cx='84' cy='76' r='${eyeR}' fill='#0f172a'/><circle cx='116' cy='76' r='${eyeR}' fill='#0f172a'/>
+          ${glassesSvg}
+          ${mouth}
+          ${hatSvg}
+        </g>
+      </svg>`;
+    }
+
+    function readCharForm() {
+      return {
+        id: "c_preview",
+        name: document.getElementById("charName").value || "Karakter",
+        role: document.getElementById("charRole").value,
+        style: document.getElementById("charStyle").value,
+        expr: document.getElementById("charExpr").value,
+        action: document.getElementById("charAction").value,
+        skin: document.getElementById("charSkin").value,
+        face: document.getElementById("charFace").value,
+        hairStyle: document.getElementById("charHairStyle").value,
+        hairColor: document.getElementById("charHairColor").value,
+        eyeShape: document.getElementById("charEyeShape").value,
+        outfitType: document.getElementById("charOutfitType").value,
+        outfitColor: document.getElementById("charOutfitColor").value,
+        bottomType: document.getElementById("charBottomType").value,
+        bottomColor: document.getElementById("charBottomColor").value,
+        shoeColor: document.getElementById("charShoeColor").value,
+        hat: document.getElementById("charHat").value,
+        glasses: document.getElementById("charGlasses").value,
+        accessory: document.getElementById("charAccessory").value,
+        facing: document.getElementById("charFacing").value,
+        scale: Number(document.getElementById("charScale").value) || 100,
+        speed: Number(document.getElementById("charSpeed").value) || 1,
+        duration: Number(document.getElementById("charDuration").value) || 4,
+        loop: document.getElementById("charLoop").value === "true",
+        customImg: uploadedCharImgData || ""
+      };
+    }
+
+    function renderCharPreview() {
+      const c = readCharForm();
+      const box = document.getElementById("charSvgPreview");
+      if (!box) return;
+      if (c.customImg) {
+        box.innerHTML = `<img src="${c.customImg}" alt="${c.name}" style="max-height:240px;max-width:100%;border-radius:10px;" />`;
+      } else {
+        box.innerHTML = buildCharacterSVG(c, 0);
+      }
+    }
+
+    function uploadCharImage(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { uploadedCharImgData = r.result; renderCharPreview(); toast("Gambar karakter dimuat.", "success"); };
+      r.readAsDataURL(f);
+    }
+
+    function saveCharacterToLibrary() {
+      const p = getActiveProject();
+      const c = readCharForm();
+      c.id = "c_" + Date.now();
+      pushUndoSnapshot();
+      p.characters.push(c);
+      if (c.customImg) customCharImgMap[c.id] = c.customImg;
+      saveStateToStorage();
+      renderCharacterLibrary();
+      renderDashboardStats();
+      toast("Karakter '" + c.name + "' disimpan ke perpustakaan.", "success");
+    }
+
+    function addCurrentCharToActiveScene() {
+      const p = getActiveProject();
+      const sc = getActiveScene();
+      const c = readCharForm();
+      let target = p.characters.find(x => x.name === c.name);
+      if (!target) {
+        target = { ...c, id: "c_" + Date.now() };
+        p.characters.push(target);
+      }
+      pushUndoSnapshot();
+      sc.actors.push({
+        charId: target.id,
+        x: 0.35 + (sc.actors.length * 0.18) % 0.45,
+        y: 0.72,
+        scale: (c.scale || 100) / 100,
+        expr: c.expr,
+        action: c.action
+      });
+      saveStateToStorage();
+      renderSceneEditor();
+      toast("Karakter ditambahkan ke adegan.", "success");
+    }
+
+    /* Backgrounds */
+    function uploadBgImage(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        uploadedBgImgData = r.result;
+        const sc = getActiveScene();
+        sc.customBg = uploadedBgImgData;
+        customBgMap[sc.id] = uploadedBgImgData;
+        saveStateToStorage();
+        toast("Latar belakang kustom diterapkan.", "success");
+      };
+      r.readAsDataURL(f);
+    }
+
+    function applyBgPreset() {
+      const sc = getActiveScene();
+      sc.bgPreset = document.getElementById("bgPresetSelect").value;
+      sc.customBg = "";
+      saveStateToStorage();
+      renderSceneEditor();
+    }
+
+    function syncSceneBgSettings() {
+      const sc = getActiveScene();
+      sc.timeOfDay = document.getElementById("bgTimeOfDay").value;
+      sc.brightness = Number(document.getElementById("bgBrightness").value) || 100;
+      sc.bgScale = Number(document.getElementById("bgScale").value) || 100;
+      sc.rain = document.getElementById("bgRain").checked;
+      sc.clouds = document.getElementById("bgClouds").checked;
+      sc.sun = document.getElementById("bgSun").checked;
+      sc.wind = document.getElementById("bgWind").checked;
+      saveStateToStorage();
+    }
+
+    /* Script Generator (Local Template) */
+    function generateScript() {
+      const title = document.getElementById("scrTitle").value || "Cerita";
+      const type = document.getElementById("scrType").value;
+      const chars = document.getElementById("scrCharNames").value || "Tokoh Utama";
+      const count = Math.max(2, Math.min(10, Number(document.getElementById("scrSceneCount").value) || 4));
+      const moral = document.getElementById("scrMoral").value || "Terus belajar dan berbagi.";
+      const loc = document.getElementById("scrLocation").value || "Ruang kelas";
+
+      const lines = [
+        `JUDUL: ${title}`,
+        `JENIS: ${type} | LOKASI: ${loc}`,
+        `KARAKTER: ${chars}`,
+        `----------------------------------------`,
+        `1. PEMBUKAAN: Memperkenalkan ${chars} di ${loc}.`,
+        `   Dialog: "Halo semuanya, mari kita mulai kisah ${title}!"`
+      ];
+      for (let i = 2; i < count; i++) {
+        lines.push(`${i}. ISI CERITA: Tantangan & diskusi menarik antar karakter.`);
+        lines.push(`   Dialog: "Kita bisa menemukan solusinya bersama-sama."`);
+      }
+      lines.push(`${count}. PENUTUP & PESAN MORAL: ${moral}`);
+      lines.push(`   Dialog: "Terima kasih sudah menonton. Sampai jumpa!"`);
+
+      const text = lines.join("\n");
+      document.getElementById("scriptOutput").value = text;
+      getActiveProject().scriptText = text;
+      saveStateToStorage();
+      toast("Naskah berhasil di-generate secara lokal.", "success");
+    }
+
+    function copyScript() {
+      const ta = document.getElementById("scriptOutput");
+      ta.select();
+      document.execCommand("copy");
+      toast("Naskah disalin ke clipboard.", "success");
+    }
+
+    function saveScriptNote() {
+      getActiveProject().scriptText = document.getElementById("scriptOutput").value;
+      saveStateToStorage();
+      toast("Naskah disimpan ke proyek.", "success");
+    }
+
+    function applyScriptToScenes() {
+      const p = getActiveProject();
+      const text = document.getElementById("scriptOutput").value;
+      if (!text.trim()) return toast("Generate naskah terlebih dahulu.", "error");
+      const count = Math.max(2, Math.min(8, Number(document.getElementById("scrSceneCount").value) || 4));
+      const loc = document.getElementById("scrLocation").value || "Ruang kelas";
+      const baseChar = p.characters[0];
+      pushUndoSnapshot();
+      p.scenes = Array.from({ length: count }, (_, idx) => ({
+        id: "s_" + Date.now() + "_" + idx,
+        title: `Adegan ${idx + 1}`,
+        desc: `Bagian ${idx + 1} dari ${p.name}`,
+        bgPreset: loc,
+        timeOfDay: idx === count - 1 ? "sore" : "siang",
+        brightness: 100, bgScale: 100, rain: false, clouds: true, sun: true, wind: false,
+        transition: idx === 0 ? "Fade" : "Slide left",
+        camera: idx % 2 === 0 ? "Kamera statis" : "Zoom masuk",
+        sfx: idx === 0 ? "chime" : "pop",
+        duration: 6,
+        dialog: idx === count - 1 ? `Pesan moral: ${document.getElementById("scrMoral").value}` : `Dialog adegan ${idx + 1} untuk ${p.name}.`,
+        narration: `Narasi adegan ${idx + 1}.`,
+        actors: baseChar ? [{ charId: baseChar.id, x: 0.5, y: 0.72, scale: 1.05, expr: "Tersenyum", action: "Berbicara" }] : []
+      }));
+      appState.activeSceneIndex = 0;
+      saveStateToStorage();
+      refreshAllUI();
+      switchView("scenes");
+      toast("Naskah dimasukkan ke Timeline Adegan.", "success");
+    }
+
+    /* Scenes & 8-Track Timeline */
+    function addScene() {
+      const p = getActiveProject();
+      pushUndoSnapshot();
+      const baseChar = p.characters[0];
+      p.scenes.push({
+        id: "s_" + Date.now(),
+        title: `Adegan ${p.scenes.length + 1}`,
+        desc: "Adegan baru",
+        bgPreset: "Ruang kelas",
+        timeOfDay: "siang", brightness: 100, bgScale: 100, rain: false, clouds: true, sun: true, wind: false,
+        transition: "Fade", camera: "Kamera statis", sfx: "none", duration: 5,
+        dialog: "Dialog baru...", narration: "",
+        actors: baseChar ? [{ charId: baseChar.id, x: 0.5, y: 0.72, scale: 1, expr: "Netral", action: "Berdiri" }] : []
+      });
+      appState.activeSceneIndex = p.scenes.length - 1;
+      saveStateToStorage();
+      renderSceneEditor();
+      renderTimeline();
+      renderDashboardStats();
+    }
+
+    function duplicateScene() {
+      const p = getActiveProject();
+      const sc = getActiveScene();
+      pushUndoSnapshot();
+      const copy = JSON.parse(JSON.stringify(sc));
+      copy.id = "s_" + Date.now();
+      copy.title = sc.title + " (Salinan)";
+      p.scenes.splice(appState.activeSceneIndex + 1, 0, copy);
+      appState.activeSceneIndex++;
+      saveStateToStorage();
+      renderSceneEditor();
+      renderTimeline();
+    }
+
+    function deleteActiveScene() {
+      const p = getActiveProject();
+      if (p.scenes.length <= 1) return toast("Minimal harus ada 1 adegan.", "error");
+      pushUndoSnapshot();
+      p.scenes.splice(appState.activeSceneIndex, 1);
+      appState.activeSceneIndex = Math.max(0, appState.activeSceneIndex - 1);
+      saveStateToStorage();
+      renderSceneEditor();
+      renderTimeline();
+      renderDashboardStats();
+    }
+
+    function moveScene(dir) {
+      const p = getActiveProject();
+      const i = appState.activeSceneIndex;
+      const j = i + dir;
+      if (j < 0 || j >= p.scenes.length) return;
+      pushUndoSnapshot();
+      const [item] = p.scenes.splice(i, 1);
+      p.scenes.splice(j, 0, item);
+      appState.activeSceneIndex = j;
+      saveStateToStorage();
+      renderSceneEditor();
+      renderTimeline();
+    }
+
+    function trimActiveScene(delta) {
+      const sc = getActiveScene();
+      sc.duration = Math.max(2, Math.min(120, (sc.duration || 5) + delta));
+      saveStateToStorage();
+      renderSceneEditor();
+      renderTimeline();
+      renderDashboardStats();
+    }
+
+    function updateActiveSceneField(key, val) {
+      const sc = getActiveScene();
+      sc[key] = val;
+      saveStateToStorage();
+      renderTimeline();
+    }
+
+    function renderSceneEditor() {
+      const p = getActiveProject();
+      const sc = getActiveScene();
+      const selList = document.getElementById("sceneSelectorList");
+      selList.innerHTML = p.scenes.map((s, idx) => `
+        <div class="list-item ${idx === appState.activeSceneIndex ? "active" : ""}" style="padding:6px 10px;margin-bottom:4px;" onclick="appState.activeSceneIndex=${idx};renderSceneEditor();renderTimeline();">
+          <span><strong>#${idx + 1}</strong> ${s.title}</span>
+          <span class="tag">${s.duration}d</span>
+        </div>
+      `).join("");
+
+      document.getElementById("scTitle").value = sc.title || "";
+      document.getElementById("scDuration").value = sc.duration || 5;
+      document.getElementById("scBg").value = sc.bgPreset || "Ruang kelas";
+      document.getElementById("scTransition").value = sc.transition || "Fade";
+      document.getElementById("scCamera").value = sc.camera || "Kamera statis";
+      document.getElementById("scSfx").value = sc.sfx || "none";
+      document.getElementById("scDesc").value = sc.desc || "";
+      document.getElementById("scDialog").value = sc.dialog || "";
+      document.getElementById("scNarration").value = sc.narration || "";
+
+      const actorsBox = document.getElementById("sceneActorsList");
+      actorsBox.innerHTML = (sc.actors || []).map((a, idx) => {
+        const ch = p.characters.find(c => c.id === a.charId);
+        return `<div class="list-item" style="padding:6px 10px;">
+          <span>${ch ? ch.name : "Karakter"} (${a.expr} / ${a.action})</span>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="nudgeActor(${idx},-0.06,0)">←</button>
+            <button class="btn btn-sm" onclick="nudgeActor(${idx},0.06,0)">→</button>
+            <button class="btn btn-danger btn-sm" onclick="removeActor(${idx})">✕</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function nudgeActor(idx, dx, dy) {
+      const sc = getActiveScene();
+      if (!sc.actors[idx]) return;
+      sc.actors[idx].x = Math.max(0.1, Math.min(0.9, sc.actors[idx].x + dx));
+      sc.actors[idx].y = Math.max(0.35, Math.min(0.9, sc.actors[idx].y + dy));
+      saveStateToStorage();
+    }
+
+    function removeActor(idx) {
+      const sc = getActiveScene();
+      sc.actors.splice(idx, 1);
+      saveStateToStorage();
+      renderSceneEditor();
+    }
+
+    function renderTimeline() {
+      const p = getActiveProject();
+      const tracks = [
+        "Track 1: Latar", "Track 2: Karakter", "Track 3: Gerakan", "Track 4: Properti",
+        "Track 5: Teks/Sub", "Track 6: Dialog", "Track 7: Musik", "Track 8: SFX"
+      ];
+      const box = document.getElementById("timelineTracks");
+      box.innerHTML = tracks.map((label, tIdx) => {
+        const cls = tIdx % 4 === 0 ? "" : tIdx % 4 === 1 ? "alt1" : tIdx % 4 === 2 ? "alt2" : "alt3";
+        const clips = p.scenes.map((s, sIdx) => {
+          const w = Math.max(76, (s.duration || 5) * 18);
+          let text = `#${sIdx + 1} ${s.title}`;
+          if (tIdx === 0) text = s.bgPreset;
+          else if (tIdx === 1) text = `${(s.actors || []).length} Karakter`;
+          else if (tIdx === 2) text = s.camera;
+          else if (tIdx === 3) text = s.transition;
+          else if (tIdx === 4) text = p.textConfig.autoSubtitle ? "Subtitle" : "Teks";
+          else if (tIdx === 5) text = s.dialog ? "Dialog" : "Kosong";
+          else if (tIdx === 6) text = "BGM Lokal";
+          else if (tIdx === 7) text = s.sfx;
+          return `<div class="clip-chip ${cls} ${sIdx === appState.activeSceneIndex ? "selected" : ""}" style="width:${w}px;" onclick="appState.activeSceneIndex=${sIdx};renderSceneEditor();renderTimeline();">${text}</div>`;
+        }).join("");
+        return `<div class="track-row"><div class="track-label">${label}</div><div class="track-lane">${clips}</div></div>`;
+      }).join("");
+    }
+
+    /* Audio: Web Speech API + Web Audio Synth + Local Files */
+    function loadVoices() {
+      const sel = document.getElementById("ttsVoiceSelect");
+      if (!sel || !("speechSynthesis" in window)) return;
+      const voices = speechSynthesis.getVoices();
+      sel.innerHTML = voices.length
+        ? voices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join("")
+        : `<option value="">Suara default perangkat</option>`;
+    }
+
+    function playTTSPreview() {
+      const sc = getActiveScene();
+      const text = (sc.dialog || sc.narration || "Halo dari Kasim AI Animation Studio.").trim();
+      if (voiceAudio) {
+        voiceAudio.currentTime = 0;
+        voiceAudio.play();
+        return;
+      }
+      if (!("speechSynthesis" in window)) return toast("Web Speech API tidak didukung di browser ini.", "error");
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
+      const idx = Number(document.getElementById("ttsVoiceSelect").value);
+      if (voices[idx]) u.voice = voices[idx];
+      u.rate = Number(document.getElementById("ttsRate").value) || 1;
+      u.pitch = Number(document.getElementById("ttsPitch").value) || 1;
+      u.volume = Number(document.getElementById("ttsVolume").value) || 0.9;
+      speechSynthesis.speak(u);
+    }
+
+    function stopTTSPreview() {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      if (voiceAudio) voiceAudio.pause();
+    }
+
+    function uploadVoiceRecording(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      voiceAudio = new Audio(URL.createObjectURL(f));
+      toast("Rekaman suara lokal dimuat.", "success");
+    }
+
+    function uploadMusicFile(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      if (bgmAudio) bgmAudio.pause();
+      bgmAudio = new Audio(URL.createObjectURL(f));
+      bgmAudio.loop = document.getElementById("bgmLoop").checked;
+      applyBgmSettings();
+      toast("Musik latar lokal dimuat.", "success");
+    }
+
+    function applyBgmSettings() {
+      if (!bgmAudio) return;
+      const muted = document.getElementById("audioMute").checked;
+      bgmAudio.volume = muted ? 0 : (Number(document.getElementById("bgmVolume").value) || 0.35);
+      bgmAudio.loop = document.getElementById("bgmLoop").checked;
+    }
+
+    function playSynthSfx(type) {
+      if (document.getElementById("audioMute").checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "chime") {
+          osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(990, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now); osc.stop(now + 0.42);
+        } else if (type === "pop") {
+          osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now); osc.stop(now + 0.16);
+        } else {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.3);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now); osc.stop(now + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    /* Text, Video Config & Watermark */
+    function updateProjectText(key, val) {
+      getActiveProject().textConfig[key] = val;
+      saveStateToStorage();
+    }
+
+    function applyVideoConfig() {
+      const p = getActiveProject();
+      p.videoConfig.ratio = document.getElementById("cfgRatio").value;
+      p.videoConfig.resolution = document.getElementById("cfgRes").value;
+      p.videoConfig.fps = Number(document.getElementById("cfgFps").value) || 30;
+      const frame = document.getElementById("mainStageSlot");
+      const ratioMap = { "16:9": "16 / 9", "9:16": "9 / 16", "1:1": "1 / 1", "4:5": "4 / 5" };
+      if (frame) frame.style.aspectRatio = ratioMap[p.videoConfig.ratio] || "16 / 9";
+      saveStateToStorage();
+    }
+
+    function applyWatermarkConfig() {
+      const wm = getActiveProject().watermark;
+      wm.creator = document.getElementById("wmCreator").value;
+      wm.studio = document.getElementById("wmStudio").value;
+      wm.channel = document.getElementById("wmChannel").value;
+      wm.pos = document.getElementById("wmPos").value;
+      wm.alpha = Number(document.getElementById("wmAlpha").value) || 75;
+      saveStateToStorage();
+    }
+
+    function uploadLogoImage(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { getActiveProject().watermark.logoImg = r.result; saveStateToStorage(); toast("Logo watermark dimuat.", "success"); };
+      r.readAsDataURL(f);
+    }
+
+    function resetSettings() {
+      setTheme("dark");
+      toast("Pengaturan direset ke default.", "success");
+    }
+
+    function confirmWipeAllData() {
+      openModal("Hapus Semua Data", "Seluruh proyek & pengaturan lokal akan dihapus permanen. Lanjutkan?", [
+        { label: "Batal" },
+        {
+          label: "Hapus Semua", cls: "btn-danger",
+          onClick: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+        }
+      ]);
+    }
+
+    /* Playback & Canvas Renderer */
+    function getTotalDuration() {
+      return getActiveProject().scenes.reduce((sum, s) => sum + (Number(s.duration) || 5), 0) || 1;
+    }
+
+    function togglePlayback() {
+      isPlaying = !isPlaying;
+      document.getElementById("topPlayBtn").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      if (isPlaying && bgmAudio) bgmAudio.play().catch(() => {});
+      else if (!isPlaying && bgmAudio) bgmAudio.pause();
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      playheadSec = 0;
+      document.getElementById("topPlayBtn").textContent = "▶ Play";
+      if (bgmAudio) { bgmAudio.pause(); bgmAudio.currentTime = 0; }
+      stopTTSPreview();
+    }
+
+    function replayPlayback() { stopPlayback(); togglePlayback(); }
+    function scrubToPercent(pct) { playheadSec = (Number(pct) / 100) * getTotalDuration(); }
+    function toggleFullscreenStage() {
+      const el = document.getElementById("mainStageSlot");
+      if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    }
+
+    function drawBackgroundCanvas(ctx, w, h, sc, t) {
+      const skyMap = {
+        pagi: ["#38bdf8", "#bae6fd"],
+        siang: ["#0284c7", "#7dd3fc"],
+        sore: ["#7c2d12", "#fb923c"],
+        malam: ["#090d1f", "#1e1b4b"]
+      };
+      const [c1, c2] = skyMap[sc.timeOfDay] || skyMap.siang;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, c1); grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (sc.sun) {
+        ctx.fillStyle = sc.timeOfDay === "malam" ? "#fef08a" : "#fde047";
+        ctx.beginPath(); ctx.arc(w * 0.84, h * 0.18, 42, 0, Math.PI * 2); ctx.fill();
+      }
+      if (sc.clouds) {
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        for (let i = 0; i < 4; i++) {
+          const cx = ((i * 340 + t * 22) % (w + 200)) - 100;
+          ctx.beginPath(); ctx.ellipse(cx, h * 0.18 + (i % 2) * 28, 70, 22, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Horizon / Ground
+      ctx.fillStyle = "#166534";
+      ctx.fillRect(0, h * 0.62, w, h * 0.38);
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.64);
+      ctx.quadraticCurveTo(w * 0.3, h * 0.45, w * 0.65, h * 0.64);
+      ctx.lineTo(w, h * 0.64); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+
+      // Label latar
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(18, 18, 220, 30);
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 14px sans-serif";
+      ctx.fillText("Latar: " + (sc.bgPreset || "Ruang kelas"), 28, 38);
+
+      if (sc.rain) {
+        ctx.strokeStyle = "rgba(186,230,253,0.65)";
+        ctx.lineWidth = 2;
+        particles.forEach(pt => {
+          const px = ((pt.x * w + t * 80) % w);
+          const py = ((pt.y * h + t * 520) % h);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 8, py + 22); ctx.stroke();
+        });
+      }
+    }
+
+    function renderCanvasLoop(ts) {
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+      lastFrameTs = ts;
+
+      const p = getActiveProject();
+      const totalDur = getTotalDuration();
+      if (isPlaying) {
+        playheadSec += dt;
+        if (playheadSec >= totalDur) playheadSec = 0;
+      }
+
+      // Cari adegan sesuai playhead
+      let acc = 0, sceneIdx = appState.activeSceneIndex, localT = 0;
+      for (let i = 0; i < p.scenes.length; i++) {
+        const d = Number(p.scenes[i].duration) || 5;
+        if (playheadSec >= acc && playheadSec <= acc + d) {
+          sceneIdx = i; localT = playheadSec - acc; break;
+        }
+        acc += d;
+      }
+      const sc = p.scenes[sceneIdx] || p.scenes[0];
+
+      const canvas = document.getElementById("studioCanvas");
+      if (canvas && sc) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        ctx.save();
+        ctx.filter = `brightness(${sc.brightness || 100}%)`;
+
+        // Camera effect
+        let camScale = 1, camX = 0;
+        if (sc.camera === "Zoom masuk") camScale = 1 + Math.min(0.18, localT * 0.03);
+        else if (sc.camera === "Zoom keluar") camScale = 1.15 - Math.min(0.15, localT * 0.025);
+        else if (sc.camera === "Pan kiri") camX = -localT * 12;
+        else if (sc.camera === "Pan kanan") camX = localT * 12;
+        ctx.translate(w / 2 + camX, h / 2);
+        ctx.scale(camScale, camScale);
+        ctx.translate(-w / 2, -h / 2);
+
+        drawBackgroundCanvas(ctx, w, h, sc, playheadSec);
+
+        // Draw actors
+        (sc.actors || []).forEach((a, idx) => {
+          const ch = p.characters.find(c => c.id === a.charId) || p.characters[0];
+          if (!ch) return;
+          const bob = Math.sin(playheadSec * 4.5 + idx) * 8;
+          const ax = a.x * w;
+          const ay = a.y * h + bob;
+          const r = 46 * (a.scale || 1);
+
+          // Character silhouette/body on canvas
+          ctx.fillStyle = "rgba(0,0,0,0.25)";
+          ctx.beginPath(); ctx.ellipse(ax, ay + r * 1.45, r * 0.9, r * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = ch.outfitColor || "#2563eb";
+          ctx.fillRect(ax - r * 0.65, ay + r * 0.15, r * 1.3, r * 1.25);
+
+          ctx.fillStyle = ch.skin || "#e0ac69";
+          ctx.beginPath(); ctx.arc(ax, ay - r * 0.35, r * 0.65, 0, Math.PI * 2); ctx.fill();
+
+          // Eyes & mouth
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath(); ctx.arc(ax - r * 0.22, ay - r * 0.42, 4.5, 0, Math.PI * 2); ctx.arc(ax + r * 0.22, ay - r * 0.42, 4.5, 0, Math.PI * 2); ctx.fill();
+          const mouthOpen = isPlaying && sc.dialog ? Math.abs(Math.sin(playheadSec * 12)) * 10 : 4;
+          ctx.fillStyle = "#7f1d1d";
+          ctx.beginPath(); ctx.ellipse(ax, ay - r * 0.08, 10, Math.max(2, mouthOpen), 0, 0, Math.PI * 2); ctx.fill();
+
+          // Name tag
+          ctx.fillStyle = "rgba(15,23,42,0.75)";
+          ctx.fillRect(ax - 60, ay - r * 1.35, 120, 22);
+          ctx.fillStyle = "#fff"; ctx.font = "600 13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(ch.name, ax, ay - r * 1.35 + 15);
+          ctx.textAlign = "left";
+        });
+
+        ctx.restore();
+
+        // Subtitle / Overlay text
+        const tc = p.textConfig || {};
+        const subText = tc.autoSubtitle && sc.dialog ? sc.dialog : tc.overlayText;
+        if (subText) {
+          const pad = 18;
+          ctx.font = `700 ${tc.fontSize || 30}px ${tc.fontFamily || "sans-serif"}`;
+          const displayStr = tc.anim === "Typewriter" ? subText.slice(0, Math.floor((localT * 18) % (subText.length + 1))) : subText;
+          const sy = tc.position === "top" ? 72 : tc.position === "center" ? h / 2 : h - 86;
+          ctx.fillStyle = "rgba(15,23,42,0.78)";
+          ctx.fillRect(w * 0.08, sy - 34, w * 0.84, 54);
+          ctx.fillStyle = tc.fontColor || "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(displayStr, w * 0.5, sy + 2);
+          ctx.textAlign = "left";
+        }
+
+        // Watermark
+        const wm = p.watermark || {};
+        if (document.getElementById("expWm")?.checked !== false) {
+          ctx.save();
+          ctx.globalAlpha = (wm.alpha || 75) / 100;
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          const wText = `${wm.studio || "KASIM AI ANIMATION STUDIO"} • ${wm.creator || ""}`;
+          ctx.font = "600 15px sans-serif";
+          const tw = ctx.measureText(wText).width + 24;
+          let wx = w - tw - 18, wy = 18;
+          if (wm.pos === "top-left") { wx = 18; wy = 18; }
+          else if (wm.pos === "bottom-left") { wx = 18; wy = h - 46; }
+          else if (wm.pos === "bottom-right") { wx = w - tw - 18; wy = h - 46; }
+          ctx.fillRect(wx, wy, tw, 30);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(wText, wx + 12, wy + 20);
+          ctx.restore();
+        }
+      }
+
+      // Indicators
+      const fmt = s => {
+        const m = Math.floor(s / 60).toString().padStart(2, "0");
+        const sec = Math.floor(s % 60).toString().padStart(2, "0");
+        return `${m}:${sec}`;
+      };
+      const ti = document.getElementById("timeIndicator");
+      if (ti) ti.textContent = `${fmt(playheadSec)} / ${fmt(totalDur)}`;
+      const sb = document.getElementById("scrubberBar");
+      if (sb && !sb.matches(":active")) sb.value = ((playheadSec / totalDur) * 100).toFixed(1);
+
+      requestAnimationFrame(renderCanvasLoop);
+    }
+
+    /* Export Utilities */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportCurrentPng() {
+      const canvas = document.getElementById("studioCanvas");
+      const name = (document.getElementById("expFilename").value || "screenshot") + ".png";
+      canvas.toBlob(blob => {
+        if (!blob) return toast("Gagal membuat PNG.", "error");
+        downloadBlob(blob, name);
+        toast("Screenshot PNG diunduh.", "success");
+      });
+    }
+
+    function exportScriptTxt() {
+      const p = getActiveProject();
+      const content = p.scriptText || p.scenes.map((s, i) => `Adegan ${i + 1}: ${s.title}\nDialog: ${s.dialog}\nNarasi: ${s.narration}`).join("\n\n");
+      downloadBlob(new Blob([content], { type: "text/plain;charset=utf-8" }), (document.getElementById("expFilename").value || "naskah") + ".txt");
+      toast("Naskah TXT diunduh.", "success");
+    }
+
+    function exportSubtitleSrt() {
+      const p = getActiveProject();
+      let cursor = 0, idx = 1;
+      const fmtSrt = s => {
+        const h = Math.floor(s / 3600).toString().padStart(2, "0");
+        const m = Math.floor((s % 3600) / 60).toString().padStart(2, "0");
+        const sec = Math.floor(s % 60).toString().padStart(2, "0");
+        const ms = Math.floor((s % 1) * 1000).toString().padStart(3, "0");
+        return `${h}:${m}:${sec},${ms}`;
+      };
+      const srt = p.scenes.map(sc => {
+        const start = cursor;
+        const end = cursor + (Number(sc.duration) || 5);
+        cursor = end;
+        return `${idx++}\n${fmtSrt(start)} --> ${fmtSrt(end)}\n${sc.dialog || sc.title}\n`;
+      }).join("\n");
+      downloadBlob(new Blob([srt], { type: "text/plain;charset=utf-8" }), (document.getElementById("expFilename").value || "subtitle") + ".srt");
+      toast("Subtitle SRT diunduh.", "success");
+    }
+
+    function exportVideoRecording() {
+      const canvas = document.getElementById("studioCanvas");
+      if (!canvas || !canvas.captureStream) return toast("Canvas captureStream tidak didukung browser ini.", "error");
+      const fps = Number(getActiveProject().videoConfig.fps) || 30;
+      const stream = canvas.captureStream(fps);
+      const mimeTypes = ["video/webm;codecs=vp9", "video/webm", "video/mp4"];
+      const mime = mimeTypes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+      if (!window.MediaRecorder) return toast("MediaRecorder tidak didukung. Gunakan Screenshot PNG atau JSON.", "error");
+
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: Number(document.getElementById("expQuality").value) || 5000000 } : undefined);
+      const totalDur = Math.min(25, getTotalDuration());
+      const statusEl = document.getElementById("exportStatus");
+      const barEl = document.getElementById("exportProgressBar");
+
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const ext = mime.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mime || "video/webm" });
+        downloadBlob(blob, (document.getElementById("expFilename").value || "kasim_animasi") + "." + ext);
+        statusEl.textContent = `Ekspor selesai (${ext.toUpperCase()}).`;
+        barEl.style.width = "100%";
+        toast("Video berhasil diekspor!", "success");
+      };
+
+      stopPlayback();
+      isPlaying = true;
+      rec.start();
+      statusEl.textContent = "Sedang merekam video animasi...";
+      const startTs = performance.now();
+      const timer = setInterval(() => {
+        const elapsed = (performance.now() - startTs) / 1000;
+        const pct = Math.min(100, (elapsed / totalDur) * 100);
+        barEl.style.width = pct.toFixed(1) + "%";
+        if (elapsed >= totalDur) {
+          clearInterval(timer);
+          rec.stop();
+          stopPlayback();
+        }
+      }, 150);
+    }
+
+    /* Render Lists & Stats */
+    function renderDashboardStats() {
+      const p = getActiveProject();
+      document.getElementById("statProjects").textContent = appState.projects.length;
+      document.getElementById("statCharacters").textContent = p.characters.length;
+      document.getElementById("statScenes").textContent = p.scenes.length;
+      document.getElementById("statDuration").textContent = getTotalDuration() + "d";
+      document.getElementById("dashActiveProjectName").textContent = p.name;
+
+      document.getElementById("dashTemplateQuick").innerHTML = TEMPLATES.slice(0, 6).map(t => `
+        <div class="list-item" style="padding:8px 10px;">
+          <div><strong>${t.name}</strong><div style="font-size:11px;color:var(--text-muted);">${t.cat} • ${t.bg}</div></div>
+          <button class="btn btn-sm btn-primary" onclick="useTemplate('${t.id}')">Gunakan</button>
+        </div>
+      `).join("");
+    }
+
+    function renderProjectsList() {
+      const box = document.getElementById("projectListContainer");
+      box.innerHTML = appState.projects.map(p => `
+        <div class="list-item ${p.id === appState.activeProjectId ? "active" : ""}">
+          <div>
+            <strong>${p.name}</strong>
+            <div style="font-size:11.5px;color:var(--text-muted);">${p.scenes.length} adegan • ${p.characters.length} karakter • ${p.updatedAt || ""}</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="openProject('${p.id}')">Buka</button>
+            <button class="btn btn-sm" onclick="renameProject('${p.id}')">Edit</button>
+            <button class="btn btn-sm" onclick="duplicateProject('${p.id}')">Ganda</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTemplatesGrid() {
+      document.getElementById("templateGrid").innerHTML = TEMPLATES.map(t => `
+        <div class="card" style="margin-bottom:0;">
+          <div class="tag">${t.cat}</div>
+          <div style="font-size:14px;font-weight:700;margin-top:8px;">${t.name}</div>
+          <p style="font-size:12px;color:var(--text-muted);margin:6px 0 10px;">Latar: ${t.bg} • Karakter: ${t.char}</p>
+          <button class="btn btn-sm btn-primary" onclick="useTemplate('${t.id}')">▶ Gunakan Template</button>
+        </div>
+      `).join("");
+    }
+
+    function renderCharacterLibrary() {
+      const p = getActiveProject();
+      document.getElementById("characterLibraryList").innerHTML = p.characters.map(c => `
+        <div class="list-item">
+          <div><strong>${c.name}</strong> <span class="tag">${c.role}</span></div>
+          <button class="btn btn-sm btn-success" onclick="quickAddChar('${c.id}')">+ Adegan</button>
+        </div>
+      `).join("");
+    }
+
+    function quickAddChar(charId) {
+      const sc = getActiveScene();
+      sc.actors.push({ charId, x: 0.5, y: 0.72, scale: 1, expr: "Tersenyum", action: "Berbicara" });
+      saveStateToStorage();
+      renderSceneEditor();
+      toast("Karakter ditambahkan ke adegan.", "success");
+    }
+
+    function renderBgQuickChips() {
+      const presets = ["Ruang kelas", "Laboratorium", "Perpustakaan", "Rumah", "Pasar", "Pantai", "Laut", "Pegunungan", "Hutan", "Pelabuhan", "Perahu nelayan"];
+      document.getElementById("bgQuickChips").innerHTML = presets.map(name => `
+        <button class="btn btn-sm" onclick="document.getElementById('bgPresetSelect').value='${name}';applyBgPreset();toast('Latar ${name} dipilih.');">${name}</button>
+      `).join("");
+    }
+
+    function syncFormConfigs() {
+      const p = getActiveProject();
+      const tc = p.textConfig || {};
+      document.getElementById("txtOverlay").value = tc.overlayText || "";
+      document.getElementById("txtCreator").value = tc.creatorName || "";
+      document.getElementById("txtFont").value = tc.fontFamily || "sans-serif";
+      document.getElementById("txtSize").value = tc.fontSize || 34;
+      document.getElementById("txtColor").value = tc.fontColor || "#ffffff";
+      document.getElementById("txtBg").value = tc.bgColor || "#0f172a";
+      document.getElementById("txtPos").value = tc.position || "bottom";
+      document.getElementById("txtAnim").value = tc.anim || "Fade in";
+      document.getElementById("txtAutoSub").checked = tc.autoSubtitle !== false;
+
+      const wm = p.watermark || {};
+      document.getElementById("wmCreator").value = wm.creator || "MUH. KASIM WATTIMENA";
+      document.getElementById("wmStudio").value = wm.studio || "KASIM AI ANIMATION STUDIO";
+      document.getElementById("wmChannel").value = wm.channel || "";
+      document.getElementById("wmPos").value = wm.pos || "top-right";
+      document.getElementById("wmAlpha").value = wm.alpha || 75;
+
+      const vc = p.videoConfig || {};
+      document.getElementById("cfgRatio").value = vc.ratio || "16:9";
+      document.getElementById("cfgRes").value = vc.resolution || "720p";
+      document.getElementById("cfgFps").value = vc.fps || 30;
+      document.getElementById("scriptOutput").value = p.scriptText || "";
+    }
+
+    function refreshAllUI() {
+      renderDashboardStats();
+      renderProjectsList();
+      renderTemplatesGrid();
+      renderCharacterLibrary();
+      renderBgQuickChips();
+      renderSceneEditor();
+      renderTimeline();
+      syncFormConfigs();
+      renderCharPreview();
+      applyVideoConfig();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initParticles();
+      loadState();
+      moveCanvasToView("dashboard");
+      refreshAllUI();
+      loadVoices();
+      if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
+      requestAnimationFrame(renderCanvasLoop);
+    });
+  </script>
+</body>
+</html>
